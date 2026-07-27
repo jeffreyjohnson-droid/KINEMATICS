@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Kinematics Simulator | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+    <style>
+        .sim-container {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        @media (max-width: 992px) {
+            .sim-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        #kinematics-canvas {
+            width: 100%;
+            height: 500px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+        }
+        .control-group {
+            margin-bottom: 20px;
+        }
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+        }
+        .control-group input[type="range"] {
+            width: 100%;
+            accent-color: var(--text-accent);
+        }
+        .telemetry-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-glass);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="active">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html" class="active">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-sliders"></i> Interactive Engine
+        </div>
+        <h1 class="hero-title">2-DOF Kinematics <span class="gradient-text">Visual Simulator</span></h1>
+        <p class="hero-subtitle">Adjust joint parameters in real time to observe operational space end-effector trajectories.</p>
+
+        <div class="sim-container">
+            <div class="glass-card" style="padding: 16px;">
+                <canvas id="kinematics-canvas"></canvas>
+            </div>
+
+            <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h2>Joint Controls</h2>
+                    <hr style="border-color: var(--border-glass); margin: 12px 0 20px 0;">
+
+                    <div class="control-group">
+                        <label>Joint Angle $\theta_1$: <span id="theta1-val">45°</span></label>
+                        <input type="range" id="theta1" min="-180" max="180" value="45">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Joint Angle $\theta_2$: <span id="theta2-val">30°</span></label>
+                        <input type="range" id="theta2" min="-180" max="180" value="30">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Link Length $l_1$: <span id="l1-val">120 px</span></label>
+                        <input type="range" id="l1" min="50" max="200" value="120">
+                    </div>
+
+                    <div class="control-group">
+                        <label>Link Length $l_2$: <span id="l2-val">100 px</span></label>
+                        <input type="range" id="l2" min="50" max="200" value="100">
+                    </div>
+                </div>
+
+                <div class="telemetry-card">
+                    <div style="color: var(--text-accent); font-weight: bold; margin-bottom: 8px;">Telemetry Output</div>
+                    <div>X: <span id="tele-x">0.00</span> px</div>
+                    <div>Y: <span id="tele-y">0.00</span> px</div>
+                    <div>$\phi$ ($\theta_1+\theta_2$): <span id="tele-phi">75</span>°</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="stanford.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 12. Stanford Arm</a>
+            <a href="calculator.html" class="btn btn-primary">Matrix Calculator <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Interactive Canvas Kinematics Rendering Engine
+        const canvas = document.getElementById('kinematics-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const t1Input = document.getElementById('theta1');
+        const t2Input = document.getElementById('theta2');
+        const l1Input = document.getElementById('l1');
+        const l2Input = document.getElementById('l2');
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth - 32;
+            canvas.height = 500;
+            draw();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const t1 = parseFloat(t1Input.value) * Math.PI / 180;
+            const t2 = parseFloat(t2Input.value) * Math.PI / 180;
+            const l1 = parseFloat(l1Input.value);
+            const l2 = parseFloat(l2Input.value);
+
+            // Origin at center bottom
+            const originX = canvas.width / 2;
+            const originY = canvas.height / 2 + 100;
+
+            // Joint Positions
+            const x1 = originX + l1 * Math.cos(-t1);
+            const y1 = originY + l1 * Math.sin(-t1);
+
+            const x2 = x1 + l2 * Math.cos(-(t1 + t2));
+            const y2 = y1 + l2 * Math.sin(-(t1 + t2));
+
+            // Update UI Readouts
+            document.getElementById('theta1-val').innerText = t1Input.value + '°';
+            document.getElementById('theta2-val').innerText = t2Input.value + '°';
+            document.getElementById('l1-val').innerText = l1Input.value + ' px';
+            document.getElementById('l2-val').innerText = l2Input.value + ' px';
+
+            document.getElementById('tele-x').innerText = (x2 - originX).toFixed(2);
+            document.getElementById('tele-y').innerText = (originY - y2).toFixed(2);
+            document.getElementById('tele-phi').innerText = (parseInt(t1Input.value) + parseInt(t2Input.value)) + '°';
+
+            // Draw Coordinate Grid Lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(originX, 0); ctx.lineTo(originX, canvas.height);
+            ctx.moveTo(0, originY); ctx.lineTo(canvas.width, originY);
+            ctx.stroke();
+
+            // Draw Arm Links
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#38bdf8';
+
+            // Link 1
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+
+            // Link 2
+            ctx.shadowColor = '#818cf8';
+            ctx.strokeStyle = '#818cf8';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+
+            // Draw Joints
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(originX, originY, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x1, y1, 8, 0, Math.PI * 2); ctx.fill();
+            
+            // End-Effector
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+        }
+
+        [t1Input, t2Input, l1Input, l2Input].forEach(input => input.addEventListener('input', draw));
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+    </script>
+</body>
+</html>

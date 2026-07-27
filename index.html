@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forward Kinematics in Robotics | MSc Physics Learning Platform</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- MathJax for TeX Rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet Suite -->
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <!-- Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Robot Models <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="robot2dof.html">2-DOF Planar Robot</a></li>
+                        <li><a href="robot3dof.html">3-DOF Planar Robot</a></li>
+                        <li><a href="scara.html">SCARA Manipulator</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html"><i class="fa-solid fa-play text-accent"></i> 2D/3D Simulator</a></li>
+                        <li><a href="calculator.html"><i class="fa-solid fa-calculator text-accent"></i> Matrix Calculator</a></li>
+                        <li><a href="case-study.html">Numerical Case Studies</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">More <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="applications.html">Industrial Applications</a></li>
+                        <li><a href="research.html">Research Applications</a></li>
+                        <li><a href="resources.html">Resources & Downloads</a></li>
+                        <li><a href="about.html">About Project</a></li>
+                        <li><a href="references.html">References</a></li>
+                        <li><a href="contact.html">Contact & Feedback</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-section">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="badge glow-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> MSc Physics Advanced Project
+                </div>
+                <h1 class="hero-title">
+                    Forward Kinematics <br>
+                    <span class="gradient-text">in Robotic Manipulators</span>
+                </h1>
+                <p class="hero-subtitle">
+                    An interactive digital learning platform exploring Denavit-Hartenberg (D-H) convention, Homogeneous Transformation Matrices, coordinate frame transformations, and real-time end-effector tracking.
+                </p>
+                <div class="hero-actions">
+                    <a href="simulator.html" class="btn btn-primary glow-btn">
+                        <i class="fa-solid fa-microchip"></i> Launch Interactive Simulator
+                    </a>
+                    <a href="math.html" class="btn btn-secondary glass-btn">
+                        <i class="fa-solid fa-book-open"></i> Explore Mathematical Proofs
+                    </a>
+                </div>
+                <div class="stats-counter-grid glass-card">
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="4">0</span>
+                        <span class="stat-label">Robot Architectures</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="16">0</span>
+                        <span class="stat-label">Mathematical Proofs</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="60">0</span>
+                        <span class="stat-label">FPS Dynamic Canvas</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number" data-target="20">0</span>/20
+                        <span class="stat-label">Target Evaluation</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-visual">
+                <div class="glass-card simulator-preview-card">
+                    <div class="card-header">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                        <span class="card-title"><i class="fa-solid fa-crosshairs"></i> Live FK Canvas Engine</span>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="hero-preview-canvas" width="450" height="380"></canvas>
+                        <div class="overlay-coords glass-pill">
+                            End-Effector: $P = [x: \text{<span id="p-x">0.00</span>}, y: \text{<span id="p-y">0.00</span>}]$
+                        </div>
+                    </div>
+                    <div class="quick-controls">
+                        <label>$\theta_1$: <input type="range" id="hero-q1" min="-180" max="180" value="30"></label>
+                        <label>$\theta_2$: <input type="range" id="hero-q2" min="-180" max="180" value="45"></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="main-content">
+
+        <!-- Module Explorer Section -->
+        <section class="section">
+            <div class="section-header center">
+                <h2 class="section-title">Core Learning Modules</h2>
+                <p class="section-subtitle">Systematic progression from rigid-body dynamics to spatial 4x4 matrix transformations.</p>
+            </div>
+
+            <div class="cards-grid">
+                <!-- Module 1 -->
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-1"><i class="fa-solid fa-compass-drafting"></i></div>
+                    <h3>Kinematic Fundamentals</h3>
+                    <p>Understanding spatial orientation, rigid links, revolute vs. prismatic joints, and degrees of freedom (DOF) via Grubler's criterion.</p>
+                    <a href="robotics.html" class="card-link">Study Mechanics <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-2"><i class="fa-solid fa-matrix"></i>$\mathbf{T}_i^j$</div>
+                    <h3>Homogeneous Transformations</h3>
+                    <p>Combine $3 \times 3$ SO(3) rotation matrices with $3 \times 1$ translation vectors into compact $4 \times 4$ SE(3) matrix representations.</p>
+                    <a href="transformations.html" class="card-link">Derive Matrices <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-3"><i class="fa-solid fa-table-cells"></i></div>
+                    <h3>D-H Convention</h3>
+                    <p>Master standard Denavit-Hartenberg parameters: link length ($a_i$), link twist ($\alpha_i$), joint offset ($d_i$), and joint angle ($\theta_i$).</p>
+                    <a href="dh.html" class="card-link">Build D-H Tables <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-4"><i class="fa-solid fa-sliders"></i></div>
+                    <h3>Interactive Simulators</h3>
+                    <p>Real-time Forward Kinematics solver with path-tracing, workspace envelope projection, and interactive joint controls.</p>
+                    <a href="simulator.html" class="card-link">Open Simulator <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Forward Kinematics Fundamental Equation Highlight -->
+        <section class="section glass-card highlight-box">
+            <div class="highlight-content">
+                <h2>The Fundamental Forward Kinematics Chain</h2>
+                <p>For an $n$-degree-of-freedom manipulator, the overall transformation matrix relating the tool tip (end-effector) frame $n$ to the base frame $0$ is computed as the sequential product of individual link transformation matrices:</p>
+                <div class="math-display">
+                    $$\mathbf{T}_n^0(\mathbf{q}) = \mathbf{A}_1(q_1) \mathbf{A}_2(q_2) \mathbf{A}_3(q_3) \cdots \mathbf{A}_n(q_n) = \begin{bmatrix} \mathbf{R}_n^0(\mathbf{q}) & \mathbf{P}_n^0(\mathbf{q}) \\ \mathbf{0}_{1 \times 3} & 1 \end{bmatrix}$$
+                </div>
+                <div class="grid-2">
+                    <div class="info-pill">
+                        <strong>Position Vector:</strong> $\mathbf{P}_n^0 = [x(\mathbf{q}), y(\mathbf{q}), z(\mathbf{q})]^T$ defines spatial coordinates.
+                    </div>
+                    <div class="info-pill">
+                        <strong>Orientation Matrix:</strong> $\mathbf{R}_n^0 \in \text{SO}(3)$ defines rotation via direction cosines.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Calculator Preview Section -->
+        <section class="section">
+            <div class="section-header">
+                <h2>Live 2-DOF Matrix Evaluator</h2>
+                <p>Compute position vectors instantly for $L_1 = 100\text{mm}, L_2 = 80\text{mm}$.</p>
+            </div>
+            
+            <div class="glass-card grid-2">
+                <div class="calculator-inputs">
+                    <div class="input-group">
+                        <label>Joint Angle 1 ($\theta_1$ in deg):</label>
+                        <input type="number" id="quick-t1" value="45" step="5">
+                    </div>
+                    <div class="input-group">
+                        <label>Joint Angle 2 ($\theta_2$ in deg):</label>
+                        <input type="number" id="quick-t2" value="30" step="5">
+                    </div>
+                    <button class="btn btn-primary" onclick="calculateQuickFK()">Compute Matrix $T_2^0$</button>
+                </div>
+                <div class="matrix-display-box">
+                    <h4>Transformation Matrix $T_2^0$:</h4>
+                    <div id="quick-matrix-result" class="code-block">
+                        $$\begin{bmatrix} 0.259 & -0.966 & 0 & 122.47 \\ 0.966 & 0.259 & 0 & 147.92 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix}$$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <h3><i class="fa-solid fa-robot"></i> KineMatix Platform</h3>
+                <p>MSc Physics Special Project — Department of Physics & Applied Robotics.</p>
+                <p><small>&copy; 2026 Academic Rigor & Research Excellence.</small></p>
+            </div>
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="theory.html">Kinematics Theory</a></li>
+                    <li><a href="dh.html">D-H Parameters</a></li>
+                    <li><a href="simulator.html">Interactive Simulator</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Models</h4>
+                <ul>
+                    <li><a href="robot2dof.html">2-DOF Planar</a></li>
+                    <li><a href="robot3dof.html">3-DOF Articulated</a></li>
+                    <li><a href="scara.html">SCARA System</a></li>
+                    <li><a href="calculator.html">Transformation Calculator</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script src="simulator.js"></script>
+    <script src="calculator.js"></script>
+</body>
+</html>

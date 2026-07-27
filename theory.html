@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3. Forward Kinematics Theory | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html" class="active">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-brain"></i> Module 03
+        </div>
+        <h1 class="hero-title">Kinematics <span class="gradient-text">Theoretical Framework</span></h1>
+        <p class="hero-subtitle">Rigid body transformations, joint vector mapping, and operational space concepts.</p>
+
+        <section class="section glass-card">
+            <h2>3.1 Joint Space vs. Task (Cartesian) Space</h2>
+            <p>A manipulator configuration can be completely described using two distinct mathematical representations depending on whether we evaluate actuator positions or end-effector spatial coordinates.</p>
+            
+            <div class="grid-2" style="margin-top: 24px;">
+                <div class="info-pill" style="border-left: 4px solid var(--text-accent);">
+                    <h3>Joint Space Vector ($\mathbf{q}$)</h3>
+                    <p>An $n \times 1$ vector containing generalized coordinates for all $n$ joints:</p>
+                    $$\mathbf{q} = \begin{bmatrix} q_1 \\ q_2 \\ \vdots \\ q_n \end{bmatrix} \in \mathbb{R}^n$$
+                    <p><small>For revolute joints, $q_i = \theta_i$ (radians); for prismatic joints, $q_i = d_i$ (meters).</small></p>
+                </div>
+                <div class="info-pill" style="border-left: 4px solid #818cf8;">
+                    <h3>Task Space Vector ($\mathbf{x}$)</h3>
+                    <p>Defines the position and orientation of the end-effector frame relative to the base frame:</p>
+                    $$\mathbf{x} = \begin{bmatrix} \mathbf{p} \\ \boldsymbol{\phi} \end{bmatrix} \in \mathbb{R}^m$$
+                    <p><small>Where $\mathbf{p} = [x, y, z]^T$ denotes position and $\boldsymbol{\phi} = [\alpha, \beta, \gamma]^T$ defines orientation angles.</small></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>3.2 The Direct Kinematic Mapping Function</h2>
+            <p>The forward kinematics mapping $f(\mathbf{q})$ is a deterministic continuous transformation mapping joint parameters directly to operational space coordinates:</p>
+            
+            <div class="glass-card highlight-box" style="text-align: center; margin-top: 20px;">
+                $$\mathbf{x} = f(\mathbf{q})$$
+                <p style="margin-top: 12px; color: var(--text-muted);">
+                    Given an unique joint state vector $\mathbf{q}$, there exists <strong>exactly one</strong> unique position and orientation for the end-effector $\mathbf{x}$.
+                </p>
+            </div>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="robotics.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 2. Fundamentals of Robotics</a>
+            <a href="math.html" class="btn btn-primary">4. Mathematical Formulation <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

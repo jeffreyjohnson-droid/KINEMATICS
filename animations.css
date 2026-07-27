@@ -1,0 +1,38 @@
+/* Custom Keyframe Animations & FX */
+
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(56, 189, 248, 0.7);
+    }
+}
+
+.glow-btn {
+    animation: pulseGlow 3s infinite;
+}
+
+@keyframes floatElement {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.simulator-preview-card {
+    animation: floatElement 6s ease-in-out infinite;
+}
+
+/* Hover Tilt & Smooth Motion */
+.hover-tilt {
+    will-change: transform;
+    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+
+.hover-tilt:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+}

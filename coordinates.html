@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5. Coordinate Systems & Frame Assignment | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html" class="active">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-compass"></i> Module 05
+        </div>
+        <h1 class="hero-title">Coordinate Systems & <span class="gradient-text">Frame Assignments</span></h1>
+        <p class="hero-subtitle">Establishing spatial reference frames, right-handed rules, and base-to-end-effector transformations.</p>
+
+        <!-- Primary Coordinate Representations -->
+        <section class="section glass-card">
+            <h2>5.1 Primary Operational Coordinate Systems</h2>
+            <p>Spatial positions in robotics are expressed across different coordinate topologies based on joint geometry:</p>
+
+            <div class="cards-grid" style="margin-top: 24px;">
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-cube card-icon gradient-1"></i>
+                    <h3>Cartesian (PPP)</h3>
+                    <p>Position defined by $(x, y, z)$ linear displacements along orthogonal axes.</p>
+                    $$\mathbf{P} = x\hat{i} + y\hat{j} + z\hat{k}$$
+                </div>
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-cylinder-engine card-icon gradient-2"></i>
+                    <h3>Cylindrical (RPP)</h3>
+                    <p>Defined by radial distance $r$, azimuth angle $\theta$, and height $z$.</p>
+                    $$x = r\cos\theta, \quad y = r\sin\theta, \quad z = z$$
+                </div>
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-globe card-icon gradient-3"></i>
+                    <h3>Spherical (RRP)</h3>
+                    <p>Defined by radial distance $\rho$, elevation angle $\phi$, and azimuth $\theta$.</p>
+                    $$x = \rho\sin\phi\cos\theta, \quad y = \rho\sin\phi\sin\theta, \quad z = \rho\cos\phi$$
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Hand Rule and Frame Assignment Rules -->
+        <section class="section glass-card" style="margin-top: 30px;">
+            <h2>5.2 Reference Frame Assignment Protocol</h2>
+            <p>To compute forward kinematics systematically, each rigid link $i$ in a kinematic chain is assigned an attached Cartesian coordinate frame $\{i\}$ with axes $(X_i, Y_i, Z_i)$ following rigid constraints:</p>
+
+            <div class="highlight-box" style="margin-top: 20px;">
+                <h3>Standard Axis Conventions:</h3>
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li><strong>$Z_i$-axis:</strong> Aligned along the axis of motion (joint axis) of Joint $i+1$.</li>
+                    <li><strong>$X_i$-axis:</strong> Directed along the common normal between $Z_{i-1}$ and $Z_i$. If axes intersect, $X_i$ is perpendicular to the plane formed by $Z_{i-1}$ and $Z_i$.</li>
+                    <li><strong>$Y_i$-axis:</strong> Completed according to the Right-Hand Rule ($\hat{Y}_i = \hat{Z}_i \times \hat{X}_i$).</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="math.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 4. Mathematical Formulation</a>
+            <a href="dh.html" class="btn btn-primary">6. DH Parameters <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

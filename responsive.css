@@ -1,0 +1,29 @@
+/* Responsive Adaptation for Mobile and Tablets */
+
+@media (max-width: 1024px) {
+    .hero-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav-links {
+        display: none; /* Controlled by mobile drawer JS */
+    }
+    
+    .mobile-only {
+        display: block;
+    }
+    
+    .stats-counter-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .footer-container {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1. Introduction to Kinematics | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html" class="active">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Robot Models <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="robot2dof.html">2-DOF Planar Robot</a></li>
+                        <li><a href="robot3dof.html">3-DOF Planar Robot</a></li>
+                        <li><a href="scara.html">SCARA Manipulator</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                        <li><a href="case-study.html">Numerical Case Studies</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-book-open"></i> Module 01
+        </div>
+        <h1 class="hero-title">Introduction to <span class="gradient-text">Forward Kinematics</span></h1>
+        <p class="hero-subtitle">Establishing the physical foundation of classical mechanics in multi-body rigid systems.</p>
+
+        <section class="section glass-card">
+            <h2>1.1 What is Kinematics?</h2>
+            <p>In classical mechanics, <strong>kinematics</strong> is the branch of physics that describes the motion of points, bodies (objects), and systems of bodies (groups of objects) without considering the forces that cause them to move. When applied to robotic manipulators, kinematics focuses on the geometric relationship between joint parameters and the spatial configuration of the robot framework.</p>
+            
+            <div class="grid-2" style="margin-top: 24px;">
+                <div class="info-pill" style="border-left: 4px solid var(--text-accent);">
+                    <h3>Forward Kinematics (FK)</h3>
+                    <p>Calculates the position and orientation of the <strong>end-effector</strong> given known joint parameters $(\theta_1, \theta_2, \dots, \theta_n)$.</p>
+                    $$\text{Joint Space } \mathbf{q} \longrightarrow \text{Cartesian Space } \mathbf{X}$$
+                </div>
+                <div class="info-pill" style="border-left: 4px solid #f43f5e;">
+                    <h3>Inverse Kinematics (IK)</h3>
+                    <p>Determines the required joint parameters $(\theta_1, \theta_2, \dots, \theta_n)$ to place the end-effector at a target position and orientation.</p>
+                    $$\text{Cartesian Space } \mathbf{X} \longrightarrow \text{Joint Space } \mathbf{q}$$
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h2>1.2 Structural Elements of Manipulators</h2>
+            </div>
+            <div class="cards-grid">
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-link card-icon gradient-1"></i>
+                    <h3>Rigid Links</h3>
+                    <p>Solid mechanical structural elements connecting adjacent joints. Formally considered non-deformable in classical kinematic analysis.</p>
+                </div>
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-arrows-spin card-icon gradient-2"></i>
+                    <h3>Kinematic Joints</h3>
+                    <p>Connective constraints allowing relative motion between adjacent links. Examples include Revolute ($R$) and Prismatic ($P$) joints.</p>
+                </div>
+                <div class="glass-card hover-tilt">
+                    <i class="fa-solid fa-hand card-icon gradient-3"></i>
+                    <h3>End-Effector</h3>
+                    <p>The operational tool mounted at the terminal end of the manipulator chain (e.g., gripper, welding torch, laser cutter).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="index.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> Home</a>
+            <a href="robotics.html" class="btn btn-primary">2. Fundamentals of Robotics <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

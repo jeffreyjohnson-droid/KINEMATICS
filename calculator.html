@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homogeneous Transformation Matrix Calculator | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+    <style>
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        @media (max-width: 768px) {
+            .calc-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .form-row input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+        }
+        .matrix-display {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-glass);
+            font-family: 'Fira Code', monospace;
+            text-align: center;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#" class="active">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html" class="active">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-calculator"></i> Matrix Utility
+        </div>
+        <h1 class="hero-title">DH Parameter <span class="gradient-text">Matrix Calculator</span></h1>
+        <p class="hero-subtitle">Instantly compute single-link Denavit-Hartenberg transformation matrices $\mathbf{A}_i$.</p>
+
+        <div class="calc-grid">
+            <div class="glass-card">
+                <h2>Input DH Parameters</h2>
+                <hr style="border-color: var(--border-glass); margin: 12px 0 20px 0;">
+
+                <div class="form-row">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">$\theta_i$ (deg):</label>
+                        <input type="number" id="dh-theta" value="45">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">$d_i$ (offset):</label>
+                        <input type="number" id="dh-d" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">$a_i$ (length):</label>
+                        <input type="number" id="dh-a" value="10">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">$\alpha_i$ (twist deg):</label>
+                        <input type="number" id="dh-alpha" value="0">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="computeMatrix()">Compute Transformation Matrix</button>
+            </div>
+
+            <div class="glass-card">
+                <h2>Resulting Matrix $\mathbf{A}_i$</h2>
+                <hr style="border-color: var(--border-glass); margin: 12px 0 20px 0;">
+
+                <div class="matrix-display" id="matrix-output">
+                    $$\begin{bmatrix} 1.000 & 0.000 & 0.000 & 0.000 \\ 0.000 & 1.000 & 0.000 & 0.000 \\ 0.000 & 0.000 & 1.000 & 0.000 \\ 0.000 & 0.000 & 0.000 & 1.000 \end{bmatrix}$$
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="simulator.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 2D/3D Simulator</a>
+            <a href="index.html" class="btn btn-primary">Return to Home <i class="fa-solid fa-house"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        function computeMatrix() {
+            const theta = parseFloat(document.getElementById('dh-theta').value) * Math.PI / 180;
+            const d = parseFloat(document.getElementById('dh-d').value);
+            const a = parseFloat(document.getElementById('dh-a').value);
+            const alpha = parseFloat(document.getElementById('dh-alpha').value) * Math.PI / 180;
+
+            const ct = Math.cos(theta), st = Math.sin(theta);
+            const ca = Math.cos(alpha), sa = Math.sin(alpha);
+
+            const r11 = ct.toFixed(3),  r12 = (-st*ca).toFixed(3), r13 = (st*sa).toFixed(3),  px = (a*ct).toFixed(3);
+            const r21 = st.toFixed(3),  r22 = (ct*ca).toFixed(3),  r23 = (-ct*sa).toFixed(3), py = (a*st).toFixed(3);
+            const r31 = (0).toFixed(3), r32 = sa.toFixed(3),       r33 = ca.toFixed(3),       pz = d.toFixed(3);
+
+            const mathJaxExpr = `$$\\begin{bmatrix} ${r11} & ${r12} & ${r13} & ${px} \\\\ ${r21} & ${r22} & ${r23} & ${py} \\\\ ${r31} & ${r32} & ${r33} & ${pz} \\\\ 0 & 0 & 0 & 1 \\end{bmatrix}$$`;
+
+            const outputElem = document.getElementById('matrix-output');
+            outputElem.innerHTML = mathJaxExpr;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise([outputElem]);
+            }
+        }
+        
+        window.onload = computeMatrix;
+    </script>
+</body>
+</html>

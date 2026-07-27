@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6. Denavit-Hartenberg Parameters | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html" class="active">6. DH Parameters</a></li>
+                        <li><a href="transformations.html">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-table-cells"></i> Module 06
+        </div>
+        <h1 class="hero-title">Denavit-Hartenberg <span class="gradient-text">(D-H) Convention</span></h1>
+        <p class="hero-subtitle">The standard 4-parameter framework for modeling spatial kinematic chains.</p>
+
+        <!-- Standard DH Parameter Definitions -->
+        <section class="section glass-card">
+            <h2>6.1 The Four D-H Link Parameters</h2>
+            <p>Any spatial transformation between two adjacent link frames $\{i-1\}$ and $\{i\}$ can be uniquely described using exactly four kinematic quantities:</p>
+
+            <div class="cards-grid" style="margin-top: 24px;">
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-1">$a_i$</div>
+                    <h3>Link Length ($a_i$)</h3>
+                    <p>Distance along the common normal $X_i$ from the intersection of $Z_{i-1}$ with $X_i$ to Origin $O_i$.</p>
+                </div>
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-2">$\alpha_i$</div>
+                    <h3>Link Twist ($\alpha_i$)</h3>
+                    <p>Angle from $Z_{i-1}$ to $Z_i$ measured about the common normal $X_i$.</p>
+                </div>
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-3">$d_i$</div>
+                    <h3>Joint Offset ($d_i$)</h3>
+                    <p>Distance along $Z_{i-1}$ from $O_{i-1}$ to the intersection of $X_i$ with $Z_{i-1}$. Variable for prismatic joints.</p>
+                </div>
+                <div class="glass-card hover-tilt">
+                    <div class="card-icon gradient-4">$\theta_i$</div>
+                    <h3>Joint Angle ($\theta_i$)</h3>
+                    <p>Angle from $X_{i-1}$ to $X_i$ measured about $Z_{i-1}$. Variable for revolute joints.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Transformation Decomposition -->
+        <section class="section glass-card" style="margin-top: 30px;">
+            <h2>6.2 D-H Transformation Matrix Derivation</h2>
+            <p>The total transformation matrix $\mathbf{A}_i = \mathbf{T}_{i}^{i-1}$ is decomposed into four sequential elementary transformations:</p>
+
+            <div class="highlight-box" style="margin-top: 20px; text-align: center;">
+                $$\mathbf{A}_i = \text{Rot}_{z, \theta_i} \cdot \text{Trans}_{z, d_i} \cdot \text{Trans}_{x, a_i} \cdot \text{Rot}_{x, \alpha_i}$$
+                
+                <div style="margin-top: 20px;">
+                    $$\mathbf{A}_i = \begin{bmatrix}
+                    \cos\theta_i & -\sin\theta_i\cos\alpha_i & \sin\theta_i\sin\alpha_i & a_i\cos\theta_i \\
+                    \sin\theta_i & \cos\theta_i\cos\alpha_i & -\cos\theta_i\sin\alpha_i & a_i\sin\theta_i \\
+                    0 & \sin\alpha_i & \cos\alpha_i & d_i \\
+                    0 & 0 & 0 & 1
+                    \end{bmatrix}$$
+                </div>
+            </div>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="coordinates.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 5. Coordinate Systems</a>
+            <a href="transformations.html" class="btn btn-primary">7. Homogeneous Matrices <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

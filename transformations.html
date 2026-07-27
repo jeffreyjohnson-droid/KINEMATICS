@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7. Homogeneous Transformation Matrices | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Theory <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="introduction.html">1. Introduction</a></li>
+                        <li><a href="robotics.html">2. Fundamentals of Robotics</a></li>
+                        <li><a href="theory.html">3. Kinematics Overview</a></li>
+                        <li><a href="math.html">4. Mathematical Formulation</a></li>
+                        <li><a href="coordinates.html">5. Coordinate Systems</a></li>
+                        <li><a href="dh.html">6. DH Parameters</a></li>
+                        <li><a href="transformations.html" class="active">7. Homogeneous Matrices</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-matrix"></i> Module 07
+        </div>
+        <h1 class="hero-title">Homogeneous <span class="gradient-text">Transformation Matrices</span></h1>
+        <p class="hero-subtitle">Combining rotation and translation into unified SE(3) matrix structures.</p>
+
+        <!-- General Form of SE(3) Matrix -->
+        <section class="section glass-card">
+            <h2>7.1 The Homogeneous Matrix Structure</h2>
+            <p>To map both rotation and translation within a single matrix operation, spatial positions are expressed in <strong>homogeneous coordinates</strong> $\mathbf{p} = [x, y, z, 1]^T$. A general element of the Special Euclidean group $\text{SE}(3)$ is written as:</p>
+            
+            <div class="highlight-box" style="margin: 20px 0; text-align: center;">
+                $$\mathbf{T}_i^{i-1} = \begin{bmatrix}
+                \mathbf{R}_{3 \times 3} & \mathbf{P}_{3 \times 1} \\
+                \mathbf{0}_{1 \times 3} & 1
+                \end{bmatrix} = \begin{bmatrix}
+                r_{11} & r_{12} & r_{13} & p_x \\
+                r_{21} & r_{22} & r_{23} & p_y \\
+                r_{31} & r_{32} & r_{33} & p_z \\
+                0 & 0 & 0 & 1
+                \end{bmatrix}$$
+            </div>
+
+            <div class="grid-2" style="margin-top: 24px;">
+                <div class="info-pill" style="border-left: 4px solid var(--text-accent);">
+                    <h3>Rotation Submatrix ($\mathbf{R}$)</h3>
+                    <p>A $3 \times 3$ matrix representing orientation of Frame $\{i\}$ with respect to Frame $\{i-1\}$.</p>
+                </div>
+                <div class="info-pill" style="border-left: 4px solid #818cf8;">
+                    <h3>Position Vector ($\mathbf{P}$)</h3>
+                    <p>A $3 \times 1$ vector specifying the origin displacement of Frame $\{i\}$ relative to Frame $\{i-1\}$.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chain Rule Multiplication -->
+        <section class="section glass-card" style="margin-top: 30px;">
+            <h2>7.2 Kinematic Chain Composition</h2>
+            <p>For an $n$-degree-of-freedom manipulator, the total end-effector position and orientation relative to the base frame $\{0\}$ is obtained via sequential matrix multiplication:</p>
+
+            <div class="highlight-box" style="margin-top: 20px; text-align: center;">
+                $$\mathbf{T}_n^0 = \mathbf{T}_1^0(q_1) \cdot \mathbf{T}_2^1(q_2) \cdots \mathbf{T}_n^{n-1}(q_n) = \prod_{i=1}^{n} \mathbf{T}_i^{i-1}(q_i)$$
+            </div>
+            <p style="margin-top: 16px; color: var(--text-muted);">
+                Matrix multiplication order is critical: because matrix multiplication is non-commutative ($\mathbf{A}\mathbf{B} \neq \mathbf{B}\mathbf{A}$), transformations must be chained strictly from base frame $0$ to tip frame $n$.
+            </p>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="dh.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 6. DH Parameters</a>
+            <a href="robot2dof.html" class="btn btn-primary">8. 2-DOF Planar Robot <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

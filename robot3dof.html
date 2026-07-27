@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9. 3-DOF Spatial Articulated Arm | KineMatix</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="animations.css">
+    <link rel="stylesheet" href="responsive.css">
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="scroll-progress"></div>
+
+    <!-- Navigation Bar -->
+    <nav class="glass-nav">
+        <div class="nav-container">
+            <a href="index.html" class="brand-logo">
+                <i class="fa-solid fa-robot"></i>
+                <span>KineMatix<small>MSc Physics</small></span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#" class="active">Models <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="robot2dof.html">8. 2-DOF Planar Arm</a></li>
+                        <li><a href="robot3dof.html" class="active">9. 3-DOF Spatial Arm</a></li>
+                        <li><a href="scara.html">10. SCARA Manipulator</a></li>
+                        <li><a href="puma.html">11. PUMA 560 Robot</a></li>
+                        <li><a href="stanford.html">12. Stanford Arm</a></li>
+                    </ul>
+                </li>
+                <li class="dropdown">
+                    <a href="#">Interactive Suite <i class="fa-solid fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu glass-card">
+                        <li><a href="simulator.html">2D/3D Simulator</a></li>
+                        <li><a href="calculator.html">Matrix Calculator</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="nav-controls">
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content" style="padding-top: calc(var(--nav-height) + 40px);">
+        
+        <div class="badge glow-badge">
+            <i class="fa-solid fa-cubes"></i> Module 09
+        </div>
+        <h1 class="hero-title">3-DOF Spatial <span class="gradient-text">Articulated Arm</span></h1>
+        <p class="hero-subtitle">Forward kinematics for a 3-revolute (3R) joint manipulator operating in 3D Euclidean space.</p>
+
+        <!-- DH Parameter Table -->
+        <section class="section glass-card">
+            <h2>9.1 D-H Parameter Table</h2>
+            <p>The 3-DOF articulated arm consists of a waist joint rotating in the horizontal plane ($\theta_1$) followed by shoulder ($\theta_2$) and elbow ($\theta_3$) pitch joints:</p>
+
+            <div style="overflow-x: auto; margin-top: 20px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Link ($i$)</th>
+                            <th>Joint Angle ($\theta_i$)</th>
+                            <th>Joint Offset ($d_i$)</th>
+                            <th>Link Length ($a_i$)</th>
+                            <th>Link Twist ($\alpha_i$)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>1</strong></td>
+                            <td>$\theta_1^*$</td>
+                            <td>$d_1$</td>
+                            <td>$a_1$</td>
+                            <td>$+90^\circ$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>2</strong></td>
+                            <td>$\theta_2^*$</td>
+                            <td>0</td>
+                            <td>$a_2$</td>
+                            <td>$0^\circ$</td>
+                        </tr>
+                        <tr>
+                            <td><strong>3</strong></td>
+                            <td>$\theta_3^*$</td>
+                            <td>0</td>
+                            <td>$a_3$</td>
+                            <td>$0^\circ$</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 8px;">* Denotes variable parameter.</p>
+        </section>
+
+        <!-- Kinematic Derivation -->
+        <section class="section glass-card" style="margin-top: 30px;">
+            <h2>9.2 Spatial Position Equations</h2>
+            <p>By computing $\mathbf{T}_3^0 = \mathbf{A}_1 \mathbf{A}_2 \mathbf{A}_3$, the 3D end-effector tip coordinates $(x, y, z)$ are derived in closed form:</p>
+
+            <div class="highlight-box" style="margin-top: 20px;">
+                $$\begin{aligned}
+                r &= a_1 + a_2\cos(\theta_2) + a_3\cos(\theta_2 + \theta_3) \\
+                x &= r \cdot \cos(\theta_1) = \left[ a_1 + a_2\cos\theta_2 + a_3\cos(\theta_2+\theta_3) \right] \cos\theta_1 \\
+                y &= r \cdot \sin(\theta_1) = \left[ a_1 + a_2\cos\theta_2 + a_3\cos(\theta_2+\theta_3) \right] \sin\theta_1 \\
+                z &= d_1 + a_2\sin(\theta_2) + a_3\sin(\theta_2 + \theta_3)
+                \end{aligned}$$
+            </div>
+        </section>
+
+        <!-- Page Navigation Footer -->
+        <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-top: 40px;">
+            <a href="robot2dof.html" class="btn btn-secondary"><i class="fa-solid fa-arrow-left"></i> 8. 2-DOF Planar Arm</a>
+            <a href="scara.html" class="btn btn-primary">10. SCARA Manipulator <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+    </main>
+
+    <footer class="glass-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 KineMatix Academic Project — MSc Physics Specialization</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
